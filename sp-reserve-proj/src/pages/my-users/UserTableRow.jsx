@@ -1,12 +1,15 @@
 import { useState } from "react";
-import { TrashIcon, UserIcon } from "./Icons";
-import { FOCUS_RING, ICON_BTN, SELECT_ARROW, TD, TEXT_BTN } from "./Styles";
+import { FOCUS_RING, SELECT_ARROW, TD } from "./Styles";
 
 const ROLES = [
   { value: "user", label: "User" },
   { value: "faculty", label: "Faculty" },
   { value: "admin", label: "Admin" },
 ];
+
+const OUTLINED_BTN =
+  "inline-flex cursor-pointer items-center justify-center rounded-[8px] border bg-white px-4 py-2 text-[12px] font-semibold transition-colors " +
+  FOCUS_RING;
 
 export default function UserTableRow({
   user,
@@ -41,22 +44,28 @@ export default function UserTableRow({
         </select>
       </td>
       <td className={TD}>
-        <div className="flex items-center justify-end gap-1.5">
+        <div className="flex items-center justify-end gap-2 whitespace-nowrap">
           {confirming ? (
             <>
-              <span className="text-[11px] text-[#6b7280]">
-                Delete this user?
+              <span className="text-[11px] font-medium text-[#6b7280]">
+                Delete user?
               </span>
               <button
                 type="button"
-                className={TEXT_BTN + " bg-[#d40000] text-white hover:bg-[#b30000]"}
+                className={
+                  OUTLINED_BTN +
+                  " border-[#b42323] !bg-[#b42323] text-white hover:!bg-[#991b1b]"
+                }
                 onClick={() => onDelete(user)}
               >
-                Delete
+                Confirm
               </button>
               <button
                 type="button"
-                className={TEXT_BTN + " bg-[#f3f4f6] text-[#1f2937] hover:bg-[#e5e7eb]"}
+                className={
+                  OUTLINED_BTN +
+                  " border-[#e5e7eb] text-[#374151] hover:bg-[#f9fafb]"
+                }
                 onClick={() => setConfirming(false)}
               >
                 Cancel
@@ -66,21 +75,25 @@ export default function UserTableRow({
             <>
               <button
                 type="button"
-                className={ICON_BTN + " text-[#1f2937] hover:bg-[#f3f4f6]"}
+                className={
+                  OUTLINED_BTN +
+                  " border-[#e5e7eb] text-[#1f2937] hover:bg-[#f9fafb]"
+                }
                 onClick={() => onView(user)}
-                aria-label={`View ${fullName}`}
-                title="View profile"
+                aria-label={`View profile of ${fullName}`}
               >
-                <UserIcon />
+                View profile
               </button>
               <button
                 type="button"
-                className={ICON_BTN + " text-[#d40000] hover:bg-[#fef2f2]"}
+                className={
+                  OUTLINED_BTN +
+                  " border-[#f0b8b8] text-[#b42323] hover:bg-[#fef2f2]"
+                }
                 onClick={() => setConfirming(true)}
                 aria-label={`Delete ${fullName}`}
-                title="Delete user"
               >
-                <TrashIcon />
+                Delete
               </button>
             </>
           )}

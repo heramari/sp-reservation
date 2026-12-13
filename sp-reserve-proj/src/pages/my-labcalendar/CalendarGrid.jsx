@@ -2,6 +2,9 @@ import { useRef, useState } from "react";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin from "@fullcalendar/interaction";
+import ChevronIcon from "./ChevronIcon";
+import BookingDetailsModal from "./BookingDetailsModal";
+import { formatTime } from "./Utils";
 import { CARD, FOCUS_RING } from "./Styles";
 
 const NAV_BTN =
@@ -43,9 +46,6 @@ const CALENDAR_WRAPPER = [
   "[&_.fc_.fc-event-main]:text-inherit",
 ].join(" ");
 
-const formatTime = (date) =>
-  date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-
 // Every day in a FullCalendar selection. The end date is exclusive.
 const datesInRange = (start, end) => {
   const dates = [];
@@ -54,30 +54,6 @@ const datesInRange = (start, end) => {
   }
   return dates;
 };
-
-function ChevronIcon({ direction = "down" }) {
-  const points = {
-    left: "15 18 9 12 15 6",
-    right: "9 18 15 12 9 6",
-    down: "6 9 12 15 18 9",
-  }[direction];
-
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <polyline points={points} />
-    </svg>
-  );
-}
 
 export default function CalendarGrid({
   events,
@@ -88,6 +64,7 @@ export default function CalendarGrid({
 }) {
   const calendarRef = useRef(null);
   const [title, setTitle] = useState("");
+  const [selectedEvent, setSelectedEvent] = useState(null);
 
   const goPrev = () => calendarRef.current.getApi().prev();
   const goNext = () => calendarRef.current.getApi().next();
@@ -109,6 +86,17 @@ export default function CalendarGrid({
       {formatTime(arg.event.end)}
     </span>
   );
+
+  const handleEventClick = (info) => {
+    info.jsEvent.stopPropagation();
+    setSelectedEvent({
+      id: info.event.id,
+      title: info.event.title,
+      start: info.event.start,
+      end: info.event.end,
+      extendedProps: info.event.extendedProps,
+    });
+  };
 
   return (
     <section className={`${CARD} mb-3.5 p-4`}>
@@ -161,9 +149,10 @@ export default function CalendarGrid({
           dayCellContent={(arg) => String(arg.date.getDate())}
           selectable
           selectMirror
-          longPressDelay={300} // touch screens: hold, then drag
+          longPressDelay={300}
           dateClick={(info) => onOpenBooking([info.date])}
           select={(info) => onOpenBooking(datesInRange(info.start, info.end))}
+          eventClick={handleEventClick}
           events={events}
           eventDataTransform={colorCodeEvent}
           eventDisplay="block"
@@ -175,6 +164,12 @@ export default function CalendarGrid({
           }}
         />
       </div>
+
+      <BookingDetailsModal
+        booking={selectedEvent}
+        isMine={selectedEvent?.extendedProps?.userId === currentUserId}
+        onClose={() => setSelectedEvent(null)}
+      />
     </section>
   );
 }

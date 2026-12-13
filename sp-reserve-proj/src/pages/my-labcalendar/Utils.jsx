@@ -7,3 +7,11 @@ export const formatDate = (date) =>
     day: "numeric",
     year: "numeric",
   });
+
+export const formatFullDate = (date) =>
+  date.toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
